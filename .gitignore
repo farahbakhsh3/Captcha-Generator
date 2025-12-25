@@ -1,0 +1,5 @@
+# Ignore captcha images
+captchas/
+CaptchaGen/__pycache__/
+CaptchaGen.egg-info/
+dist/

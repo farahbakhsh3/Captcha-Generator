@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "CaptchaGen"
 version = "0.1.0"
 description = "Configurable CAPTCHA generator in Python with rotation, noise, and color options."
-readme = "README.md"
+readme = "readme.md"
 requires-python = ">=3.9"
 authors = [{ name = "Farahbakhsh3", email = "farahbakhsh3@gmail.com" }]
 license = { text = "GPL-3.0-or-later" }

@@ -1,185 +1,99 @@
 # CAPTCHA Generator
 
-### Overview
-This project provides a **configurable CAPTCHA generator** in Python.  
-It supports:
-- Multiple font support (TTF files in `fonts/` folder)
-- Random text generation with configurable character sets (`digits`, `letters`, `alnum`, or custom)
-- Optional character rotation
-- Optional noise (dots, lines, or both)
-- Random character colors
-- Multi-configuration generation in one script
+A configurable Python CAPTCHA image generator built with Pillow.
 
-The code is organized into a **class-based structure**:
-- `CaptchaConfig`: Holds configuration parameters for CAPTCHA generation.
-- `CaptchaGenerator`: Generates CAPTCHA images based on the configuration.
+## Features
 
----
+- Random text using digits, lowercase, uppercase, letters, alphanumeric, or a custom character set.
+- Multiple TrueType fonts loaded from a font directory.
+- Optional per-character rotation (up to ±25 degrees).
+- Optional dot and line noise.
+- Optional random character colors.
+- Configurable image dimensions and text length.
 
-### Folder Structure
-```
-project/
-│
-├─ fonts/           # Place your .ttf font files here
-├─ CaptchaGen.py # CAPTCHA generator class
-├─ sample.py      # Script to generate CAPTCHA images with multiple configurations
-├─ requirements.txt # Required Python packages
-└─ README.md
-```
+## Requirements
 
----
+- Python 3.9 or newer.
+- Pillow 10.0.0 or newer.
 
-### Installation
+Install the project dependencies:
 
-1. Create a virtual environment (optional but recommended):
 ```bash
-python -m venv venv
-source venv/bin/activate  # Linux / macOS
-venv\Scripts\activate     # Windows
+python -m pip install -r requirements.txt
 ```
 
-2. Install dependencies:
+## Project layout
+
+```text
+Captcha-Generator/
+├── CaptchaGen/
+│   ├── __init__.py
+│   └── CaptchaGen.py
+├── examples/
+│   └── sample.py
+├── fonts/
+├── images/
+│   └── sample.jpg
+├── pyproject.toml
+├── requirements.txt
+└── readme.md
+```
+
+The importable package is `CaptchaGen`. The example script is located at `examples/sample.py`.
+
+## Usage
+
+Run the included example from the repository root:
+
 ```bash
-pip install -r requirements.txt
+python examples/sample.py
 ```
 
----
+The example generates 1,000 images for each of eight configurations and writes them to a `captchas/` directory. It loads font files from the repository's `fonts/` directory.
 
-### Usage
+You can also use the generator directly:
 
-1. Place your **.ttf fonts** inside the `fonts/` directory.
-
-2. Configure your CAPTCHA settings in `generate.py` using the `CaptchaConfig` class. Example:
 ```python
-from CaptchaGen import CaptchaGenerator, CaptchaConfig
+from CaptchaGen import CaptchaConfig, CaptchaGenerator
 
-cfg = CaptchaConfig(
-    noise=True,
+config = CaptchaConfig(
+    width=200,
+    height=80,
+    min_len=4,
+    max_len=6,
+    text_mode="alnum",
     rotate=True,
-    random_color=True,
-    text_mode="alnum"
+    noise=True,
+    random_color=False,
 )
 
-gen = CaptchaGenerator("fonts", cfg)
-img, label = gen.generate()
-img.save(f"captchas/{label}.png")
+generator = CaptchaGenerator("fonts", config)
+image, text = generator.generate()
+image.save(f"captcha-{text}.png")
 ```
 
-3. Run the multi-configuration generation script:
-```bash
-python sample.py
-```
-- This will create `captchas/` folder with images for all configurations.
-- Filenames include both the generated text and a unique index to avoid overwriting duplicates.
+The `generate()` method returns a Pillow image and the corresponding CAPTCHA text.
 
----
+## Configuration
 
-### Notes
+| Option | Default | Description |
+|---|---:|---|
+| `width`, `height` | 200, 80 | Output image dimensions in pixels |
+| `min_len`, `max_len` | 4, 6 | Inclusive range for generated text length |
+| `rotate` | `False` | Rotate individual characters randomly |
+| `noise` | `False` | Add dot and line noise |
+| `random_color` | `False` | Use random character colors |
+| `dot_count` | 200 | Number of dots when noise is enabled |
+| `line_count` | 8 | Number of lines when noise is enabled |
+| `text_mode` | `"alnum"` | Character set: `digits`, `lower`, `upper`, `letters`, `alnum`, or `custom` |
+| `custom_charset` | `None` | Character set used when `text_mode="custom"` |
 
-- `text_mode` options:
-  - `"digits"` → only 0-9
-  - `"lower"` → lowercase letters
-  - `"upper"` → uppercase letters
-  - `"letters"` → lowercase + uppercase
-  - `"alnum"` → letters + digits
-  - `"custom"` → use `custom_charset` string
-- Noise is added **randomly**: dots and lines.
-- Character rotation range: ±25 degrees.
+At least one `.ttf` font must be available in the directory passed to `CaptchaGenerator`. A missing font raises `RuntimeError`; an invalid text mode or missing custom character set raises `ValueError`.
 
----
+## Limitations
 
-### Sample CAPTCHA
-![Sample CAPTCHA](images/sample.jpg)
+This project generates CAPTCHA images; it does not provide server-side verification, rate limiting, session management, or an accessibility alternative. Those responsibilities must be implemented by the application that uses the generated images.
 
----
+## License
 
-### توضیحات کلی
-این پروژه یک **مولد کپچا قابل تنظیم** در پایتون ارائه می‌دهد.  
-ویژگی‌ها:
-- پشتیبانی از چند فونت (TTF در پوشه `fonts/`)
-- تولید متن تصادفی با مجموعه کاراکتر قابل انتخاب (`digits`، `letters`، `alnum` یا دلخواه)
-- امکان چرخش کاراکترها
-- امکان افزودن نویز (نقطه، خط یا هر دو)
-- رنگ تصادفی برای کاراکترها
-- تولید چند نوع کپچا در یک اسکریپت
-
-ساختار کد به شکل **کلاس‌بندی شده** است:
-- `CaptchaConfig`: نگه‌دارنده تنظیمات تولید کپچا
-- `CaptchaGenerator`: تولید تصویر کپچا بر اساس تنظیمات
-
----
-
-### ساختار پوشه‌ها
-```
-project/
-│
-├─ fonts/           # فایل‌های فونت .ttf در اینجا قرار گیرند
-├─ CaptchaGen.py # کلاس تولید کپچا
-├─ sample.py      # اسکریپت تولید کپچا با تنظیمات مختلف
-├─ requirements.txt # بسته‌های مورد نیاز پایتون
-└─ README.md
-```
-
----
-
-### نصب
-
-1. ایجاد محیط مجازی (اختیاری اما توصیه شده):
-```bash
-python -m venv venv
-source venv/bin/activate  # لینوکس / مک
-venv\Scripts\activate     # ویندوز
-```
-
-2. نصب بسته‌های مورد نیاز:
-```bash
-pip install -r requirements.txt
-```
-
----
-
-### نحوه استفاده
-
-1. فونت‌های `.ttf` را در پوشه `fonts/` قرار دهید.
-
-2. تنظیمات کپچا را در `generate.py` با استفاده از کلاس `CaptchaConfig` مشخص کنید:
-```python
-from CaptchaGen import CaptchaGenerator, CaptchaConfig
-
-cfg = CaptchaConfig(
-    noise=True,
-    rotate=True,
-    random_color=True,
-    text_mode="alnum"
-)
-
-gen = CaptchaGenerator("fonts", cfg)
-img, label = gen.generate()
-img.save(f"captchas/{label}.png")
-```
-
-3. اجرای اسکریپت تولید چند نوع کپچا:
-```bash
-python sample.py
-```
-- این دستور پوشه `captchas/` را ایجاد کرده و تصاویر را ذخیره می‌کند.
-- نام فایل‌ها شامل متن تولید شده و یک شماره یکتا است تا تصاویر تکراری بازنویسی نشوند.
-
----
-
-### نکات
-
-- گزینه‌های `text_mode`:
-  - `"digits"` → فقط اعداد ۰ تا ۹
-  - `"lower"` → حروف کوچک
-  - `"upper"` → حروف بزرگ
-  - `"letters"` → حروف کوچک + بزرگ
-  - `"alnum"` → حروف + اعداد
-  - `"custom"` → استفاده از رشته `custom_charset`
-- نویز به صورت **تصادفی**: نقطه ای و خطی
-- محدوده چرخش کاراکترها: ±۲۵ درجه
-
----
-
-### Sample CAPTCHA
-![Sample CAPTCHA](images/sample.jpg)
+This project is distributed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
